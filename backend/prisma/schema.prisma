@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProtocolStatus {
+  ACTIVE
+  WARNING_SENT
+  GRACE_PERIOD
+  TRIGGERED
+  PAUSED
+}
+
+enum AuditEventType {
+  CREATED
+  CHECKIN_COMPLETED
+  WARNING_DISPATCHED
+  PROTOCOL_TRIGGERED
+  PACKET_CLAIMED
+}
+
+model User {
+  id           String     @id @default(uuid()) @db.Uuid
+  email        String     @unique
+  passwordHash String
+  fullName     String
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @db.Timestamptz(3)
+  protocols    Protocol[]
+}
+
+model Protocol {
+  id                       String         @id @default(uuid()) @db.Uuid
+  userId                   String         @db.Uuid
+  user                     User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  title                    String
+  description              String
+  heartbeatIntervalSeconds Int
+  gracePeriodSeconds       Int
+  lastCheckinAt            DateTime       @default(now()) @db.Timestamptz(3)
+  /// SHA-256 digest of the current random link token. Rotate on use.
+  checkinToken             String         @unique
+  status                   ProtocolStatus @default(ACTIVE)
+  createdAt                DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt                DateTime       @updatedAt @db.Timestamptz(3)
+  vaultPackets             VaultPacket[]
+  auditLogs                AuditLog[]
+
+  @@index([userId, createdAt])
+  @@index([status, lastCheckinAt])
+}
+
+model VaultPacket {
+  id               String    @id @default(uuid()) @db.Uuid
+  protocolId       String    @db.Uuid
+  protocol         Protocol  @relation(fields: [protocolId], references: [id], onDelete: Restrict)
+  beneficiaryName  String
+  beneficiaryEmail String
+  /// Base64 AES-GCM ciphertext including authentication tag.
+  encryptedPayload String    @db.Text
+  iv               String
+  serverKeyShare   String
+  isClaimed        Boolean   @default(false)
+  claimedAt        DateTime? @db.Timestamptz(3)
+
+  @@index([protocolId, isClaimed])
+}
+
+model AuditLog {
+  id         String         @id @default(uuid()) @db.Uuid
+  protocolId String         @db.Uuid
+  protocol   Protocol       @relation(fields: [protocolId], references: [id], onDelete: Restrict)
+  eventType  AuditEventType
+  metadata   Json?          @db.JsonB
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@index([protocolId, createdAt])
+}

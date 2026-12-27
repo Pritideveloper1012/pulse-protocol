@@ -15,7 +15,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
       <div className="wrap flex items-center justify-between gap-4">
         <Brand />
         {children || (
-          <a className="btn small" href="/dashboard">
+          <a className="btn small shrink-0 whitespace-nowrap" href="/dashboard">
             Dashboard <ArrowUpRight size={16} />
           </a>
         )}
@@ -37,12 +37,20 @@ export function Panel({ children }: { children: React.ReactNode }) {
     </>
   );
 }
-export function CopyLink({ label, value }: { label: string; value: string }) {
-  const [text, set] = useState("Copy");
+export function CopyLink({
+  label,
+  value,
+  copyLabel = "Copy",
+}: {
+  label: string;
+  value: string;
+  copyLabel?: string;
+}) {
+  const [text, set] = useState(copyLabel);
   return (
     <div className="stack tight">
       <strong>{label}</strong>
-      <div className="flex gap-2">
+      <div className="flex flex-col sm:flex-row gap-2">
         <input
           aria-label={label}
           readOnly
@@ -51,12 +59,12 @@ export function CopyLink({ label, value }: { label: string; value: string }) {
         />
         <button
           type="button"
-          className="btn small"
+          className="btn small shrink-0 whitespace-nowrap"
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(value);
               set("Copied");
-              setTimeout(() => set("Copy"), 2200);
+              setTimeout(() => set(copyLabel), 2200);
             } catch {
               set("Select manually");
             }

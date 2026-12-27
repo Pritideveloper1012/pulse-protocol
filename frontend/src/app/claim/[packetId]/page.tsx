@@ -102,7 +102,7 @@ export default function Claim() {
                   placeholder="Paste #share or full private link"
                 />
               </label>
-              <p>Your key stays in this browser.</p>
+              <p>Ask the owner for the original private link or the key share from your recovery kit. The notification email does not contain this share. Decryption happens in your browser.</p>
               <button className="btn" disabled={busy}>
                 {busy ? "Decrypting…" : "Decrypt packet"}
               </button>

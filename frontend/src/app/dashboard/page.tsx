@@ -1,4 +1,5 @@
 "use client";
+import { ShareTools, SavedShare, SaveReminder } from "./sharing";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { api, ApiError, Protocol, message, sessionKey } from "@/lib/api";
 import { Activity, Plus, Pause, Play, LogOut } from "lucide-react";
@@ -200,10 +201,21 @@ export default function Dashboard() {
               <details>
                 <summary>Beneficiaries ({p.vaultPackets.length})</summary>
                 {p.vaultPackets.map((b) => (
-                  <p key={b.id}>
-                    {b.beneficiaryName} · {b.beneficiaryEmail}{" "}
-                    {b.isClaimed ? "· Claimed" : ""}
-                  </p>
+                  <div key={b.id}>
+                    <SavedShare
+                      id={b.id}
+                      label={
+                        b.beneficiaryName +
+                        " · " +
+                        b.beneficiaryEmail +
+                        (b.isClaimed ? " · Retrieved" : "")
+                      }
+                      create={() => {
+                        save([]);
+                        dialog.current?.showModal();
+                      }}
+                    />
+                  </div>
                 ))}
               </details>
               <details>
@@ -231,18 +243,17 @@ export default function Dashboard() {
                 ? "Critical: Copy & Save Beneficiary Secret Links"
                 : "Pulse reset"}
             </h2>
-            {links.length > 1 && (
-              <p>
-                Send each beneficiary only their own link through a trusted
-                channel. These private shares cannot be retrieved after closing.
-              </p>
-            )}
+            {links.length > 1 && <SaveReminder />}
             <p>
               Keep your check-in link private. A reset or warning replaces it.
             </p>
-            {links.map((link) => (
-              <CopyLink key={link.label} {...link} />
-            ))}
+            {links.map((link, index) =>
+              index < links.length - 1 ? (
+                <ShareTools key={link.value.split("#")[0]} {...link} />
+              ) : (
+                <CopyLink key={link.label} {...link} />
+              ),
+            )}
             <button
               className="btn"
               onClick={() => {

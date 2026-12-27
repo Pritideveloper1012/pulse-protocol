@@ -2,10 +2,67 @@
 import { useState } from "react";
 import { api, message, sessionKey } from "@/lib/api";
 import { Panel, ErrorText } from "./shared";
+import { Eye, EyeOff } from "lucide-react";
+
+function PasswordField({
+  id,
+  label,
+  value,
+  onChange,
+  register,
+  invalid,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  register: boolean;
+  invalid?: boolean;
+}) {
+  const [visible, toggle] = useState(false);
+  const Icon = visible ? EyeOff : Eye;
+  const action = (visible ? "Hide " : "Show ") + label.toLowerCase();
+  return (
+    <div>
+      <label htmlFor={id}>{label}</label>
+      <div className="relative mt-2">
+        <input
+          id={id}
+          name={id}
+          type={visible ? "text" : "password"}
+          required
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          minLength={8}
+          maxLength={72}
+          autoComplete={register ? "new-password" : "current-password"}
+          spellCheck={false}
+          autoCapitalize="none"
+          aria-invalid={invalid}
+          aria-describedby={id === "confirmation" ? "match-status" : undefined}
+          style={{ paddingRight: 52 }}
+        />
+        <button
+          type="button"
+          className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-lg text-slate-400 hover:text-teal-300"
+          aria-label={action}
+          title={action}
+          aria-controls={id}
+          onClick={() => toggle((v) => !v)}
+        >
+          <Icon size={20} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function Auth({ register = false }: { register?: boolean }) {
   const [password, set] = useState(""),
+    [confirmation, confirmPassword] = useState(""),
     [busy, wait] = useState(false),
     [error, fail] = useState("");
+  const mismatch = register && password !== confirmation;
   const checks = [
     ["8+ characters", password.length >= 8],
     ["Uppercase", /[A-Z]/.test(password)],
@@ -21,6 +78,7 @@ export default function Auth({ register = false }: { register?: boolean }) {
         className="stack"
         onSubmit={async (e) => {
           e.preventDefault();
+          if (mismatch) return;
           const data = new FormData(e.currentTarget);
           wait(true);
           fail("");
@@ -66,18 +124,13 @@ export default function Auth({ register = false }: { register?: boolean }) {
             maxLength={254}
           />
         </label>
-        <label>
-          Password
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => set(e.target.value)}
-            minLength={8}
-            maxLength={72}
-            autoComplete={register ? "new-password" : "current-password"}
-          />
-        </label>
+        <PasswordField
+          id="password"
+          label="Password"
+          register={register}
+          value={password}
+          onChange={set}
+        />
         {register && (
           <div className="flex flex-wrap gap-2 text-xs">
             {checks.map(([name, ok]) => (
@@ -87,8 +140,31 @@ export default function Auth({ register = false }: { register?: boolean }) {
             ))}
           </div>
         )}
+        {register && (
+          <div>
+            <PasswordField
+              id="confirmation"
+              label="Confirm password"
+              register
+              value={confirmation}
+              onChange={confirmPassword}
+              invalid={!!confirmation && mismatch}
+            />
+            <div
+              id="match-status"
+              aria-live="polite"
+              className={mismatch ? "error text-sm" : "accent text-sm"}
+            >
+              {confirmation &&
+                (mismatch ? "Passwords do not match." : "Passwords match.")}
+            </div>
+          </div>
+        )}
         <ErrorText error={error} />
-        <button className="btn" disabled={busy}>
+        <button
+          className="btn"
+          disabled={busy || (register && (!confirmation || mismatch))}
+        >
           {busy ? "Please wait…" : register ? "Register" : "Sign in"}
         </button>
       </form>

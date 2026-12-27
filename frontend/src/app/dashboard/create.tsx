@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
-import { api, message } from "@/lib/api";
+import { api, message, type Protocol, type Recipient } from "@/lib/api";
 import { encryptVaultSecret } from "@/lib/crypto/vaultCrypto";
 import { ErrorText, magic } from "../shared";
 const presets = [
@@ -10,16 +10,27 @@ const presets = [
   ["Monthly (30d)", 2592000, 86400],
 ] as const;
 export type Saved = { label: string; value: string };
+export type Replacement = Pick<
+  Protocol,
+  "title" | "description" | "heartbeatIntervalSeconds" | "gracePeriodSeconds"
+> &
+  Recipient;
 export function Create({
+  replacement,
   close,
   save,
 }: {
+  replacement?: Replacement;
   close: () => void;
   save: (links: Saved[]) => void;
 }) {
   const [ids, update] = useState([0]),
-    [pulse, setPulse] = useState("604800"),
-    [grace, setGrace] = useState("86400"),
+    [pulse, setPulse] = useState(
+      String(replacement?.heartbeatIntervalSeconds ?? 604800),
+    ),
+    [grace, setGrace] = useState(
+      String(replacement?.gracePeriodSeconds ?? 86400),
+    ),
     [busy, wait] = useState(false),
     [error, fail] = useState("");
   return (
@@ -83,7 +94,9 @@ export function Create({
       }}
     >
       <div className="row">
-        <h2>Create protocol</h2>
+        <h2>
+          {replacement ? "Create replacement protocol" : "Create protocol"}
+        </h2>
         <button
           aria-label="Close"
           type="button"
@@ -93,19 +106,31 @@ export function Create({
           <X />
         </button>
       </div>
+      {replacement && (
+        <p>
+          We copied the schedule and details for {replacement.beneficiaryName}.
+          Enter the secret again to generate a fresh key and private link. The
+          original protocol and its links remain unchanged.
+        </p>
+      )}
       <fieldset disabled={busy} className="stack">
         <label>
           Protocol title
           <input
             required
             name="title"
+            defaultValue={replacement?.title}
             maxLength={200}
             placeholder="Family instructions"
           />
         </label>
         <label>
           Description · visible to the server
-          <input name="description" maxLength={5000} />
+          <input
+            name="description"
+            defaultValue={replacement?.description}
+            maxLength={5000}
+          />
         </label>
         <div className="flex flex-wrap gap-2">
           {presets.map(([label, p, g]) => (
@@ -166,13 +191,19 @@ export function Create({
             <div className="grid sm:grid-cols-2 gap-3">
               <label>
                 Name
-                <input required name={"name" + id} maxLength={150} />
+                <input
+                  required
+                  name={"name" + id}
+                  defaultValue={replacement?.beneficiaryName}
+                  maxLength={150}
+                />
               </label>
               <label>
                 Email
                 <input
                   required
                   name={"email" + id}
+                  defaultValue={replacement?.beneficiaryEmail}
                   maxLength={254}
                   type="email"
                 />
@@ -192,7 +223,7 @@ export function Create({
             </label>
           </section>
         ))}
-        {ids.length < 10 && (
+        {!replacement && ids.length < 10 && (
           <button
             type="button"
             className="btn ghost"
@@ -208,7 +239,11 @@ export function Create({
         </p>
         <ErrorText error={error} />
         <button className="btn">
-          {busy ? "Securing packets…" : "Encrypt & create protocol"}
+          {busy
+            ? "Securing packets…"
+            : replacement
+              ? "Encrypt & create replacement"
+              : "Encrypt & create protocol"}
         </button>
       </fieldset>
     </form>

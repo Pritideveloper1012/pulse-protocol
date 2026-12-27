@@ -3,7 +3,7 @@ import { ShareTools, SavedShare, SaveReminder } from "./sharing";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { api, ApiError, Protocol, message, sessionKey } from "@/lib/api";
 import { Activity, Plus, Pause, Play, LogOut } from "lucide-react";
-import { Create, Saved } from "./create";
+import { Create, Saved, type Replacement } from "./create";
 import { Header, CopyLink, magic, ErrorText } from "../shared";
 function clock(seconds: number) {
   const t = Math.max(0, Math.ceil(seconds));
@@ -80,6 +80,13 @@ export default function Dashboard() {
       window.removeEventListener("focus", refresh);
     };
   }, [refresh]);
+  const [replacement, setReplacement] = useState<Replacement>();
+  function openForm(defaults?: Replacement) {
+    setReplacement(defaults);
+    save([]);
+    dialog.current?.showModal();
+    dialog.current?.scrollTo(0, 0);
+  }
   function show(saved: Saved[]) {
     save(saved);
     if (!dialog.current?.open) dialog.current?.showModal();
@@ -119,14 +126,7 @@ export default function Dashboard() {
         <div className="row flex-wrap">
           <h2>Your protocols</h2>
           {items && (
-            <button
-              className="btn"
-              disabled={busy}
-              onClick={() => {
-                save([]);
-                dialog.current?.showModal();
-              }}
-            >
+            <button className="btn" disabled={busy} onClick={() => openForm()}>
               <Plus size={18} />
               Create protocol
             </button>
@@ -210,10 +210,16 @@ export default function Dashboard() {
                         b.beneficiaryEmail +
                         (b.isClaimed ? " · Retrieved" : "")
                       }
-                      create={() => {
-                        save([]);
-                        dialog.current?.showModal();
-                      }}
+                      create={() =>
+                        openForm({
+                          title: p.title,
+                          description: p.description,
+                          heartbeatIntervalSeconds: p.heartbeatIntervalSeconds,
+                          gracePeriodSeconds: p.gracePeriodSeconds,
+                          beneficiaryName: b.beneficiaryName,
+                          beneficiaryEmail: b.beneficiaryEmail,
+                        })
+                      }
                     />
                   </div>
                 ))}
@@ -267,6 +273,7 @@ export default function Dashboard() {
         ) : (
           links && (
             <Create
+              replacement={replacement}
               close={() => {
                 dialog.current?.close();
                 save(null);

@@ -183,7 +183,9 @@ export default function Auth({ register = false }: { register?: boolean }) {
             required
             checked={accepted}
             aria-invalid={termsWarning}
-            aria-describedby={termsWarning ? "terms-warning" : undefined}
+            aria-describedby={
+              accepted ? undefined : termsWarning ? "terms-warning" : "terms-hint"
+            }
             onInvalid={(e) => {
               e.preventDefault();
               warn(true);
@@ -224,6 +226,12 @@ export default function Auth({ register = false }: { register?: boolean }) {
             </div>
           </div>
         </div>
+        {!accepted && !termsWarning && (
+          <div id="terms-hint" className="text-sm text-slate-300">
+            Tick the box above to accept the Terms &amp; Conditions and{" "}
+            {register ? "create your account" : "sign in"}.
+          </div>
+        )}
         {termsWarning && (
           <div id="terms-warning" role="alert" className="text-sm text-red-300">
             Please tick the box to accept the Terms &amp; Conditions before you{" "}
@@ -231,7 +239,18 @@ export default function Auth({ register = false }: { register?: boolean }) {
           </div>
         )}
         <ErrorText error={error} />
-        <button className="btn" disabled={busy}>
+        <button
+          className="btn"
+          type="submit"
+          disabled={busy}
+          aria-busy={busy}
+          onClick={(event) => {
+            if (accepted) return;
+            event.preventDefault();
+            warn(true);
+            event.currentTarget.form?.querySelector<HTMLInputElement>("#terms")?.focus();
+          }}
+        >
           {busy ? "Please wait…" : register ? "Register" : "Sign in"}
         </button>
       </form>

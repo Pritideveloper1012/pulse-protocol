@@ -39,6 +39,7 @@ export default function Home() {
         <nav className="hidden md:flex gap-9">
           <a href="#protocol">How it works</a>
           <a href="#security">Security</a>
+          <a href="/architecture">Architecture</a>
         </nav>
         <div className="flex items-center gap-6">
           <a className="hidden sm:block" href="/login">
@@ -120,6 +121,9 @@ export default function Home() {
           </p>
           <a className="btn mt-6" href="/register">
             Create your vault <ArrowRight size={18} />
+          </a>{" "}
+          <a className="btn ghost mt-6" href="/architecture">
+            Explore architecture
           </a>
         </section>
       </main>

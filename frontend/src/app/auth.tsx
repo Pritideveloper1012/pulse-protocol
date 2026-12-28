@@ -106,7 +106,9 @@ export default function Auth({ register = false }: { register?: boolean }) {
                 "pulse.verify",
                 verificationSent ? "sent" : "pending",
               );
-            location.replace("/dashboard");
+            const creating = sessionStorage.getItem("pulse.create") === "1";
+            sessionStorage.removeItem("pulse.create");
+            location.replace(creating ? "/dashboard?create=1" : "/dashboard");
           } catch (e) {
             fail(message(e));
             wait(false);
@@ -202,7 +204,12 @@ export default function Auth({ register = false }: { register?: boolean }) {
             }}
           />
           <div>
-            <label id="terms-label" htmlFor="terms" className="cursor-pointer" style={{ display: "inline" }}>
+            <label
+              id="terms-label"
+              htmlFor="terms"
+              className="cursor-pointer"
+              style={{ display: "inline" }}
+            >
               I agree to the
             </label>{" "}
             <a
@@ -214,7 +221,8 @@ export default function Auth({ register = false }: { register?: boolean }) {
               title="Read or download the PDF in a new tab"
             >
               Terms &amp; Conditions
-            </a>.
+            </a>
+            .
           </div>
         </div>
         {termsWarning && (
@@ -232,7 +240,9 @@ export default function Auth({ register = false }: { register?: boolean }) {
             if (accepted) return;
             event.preventDefault();
             warn(true);
-            event.currentTarget.form?.querySelector<HTMLInputElement>("#terms")?.focus();
+            event.currentTarget.form
+              ?.querySelector<HTMLInputElement>("#terms")
+              ?.focus();
           }}
         >
           {busy ? "Please wait…" : register ? "Register" : "Sign in"}

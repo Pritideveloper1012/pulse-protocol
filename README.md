@@ -1,4 +1,24 @@
-# PulseProtocol • Step 1
+# PulseProtocol
+
+[Live application](https://pulse-protocol-five.vercel.app) · [Create a protocol](https://pulse-protocol-five.vercel.app/create) · [Interactive architecture](https://pulse-protocol-five.vercel.app/architecture)
+
+## Handoff architecture
+
+~~~mermaid
+flowchart LR
+  O[Owner browser] -->|Encrypted packet and server share| A[Express API]
+  A <-->|Prisma| D[(PostgreSQL)]
+  W[Heartbeat worker] <-->|Deadlines and state transitions| D
+  W --> N[Resend]
+  N -->|Check-in warning| O
+  N -->|Claim URL without fragment| R[Recipient browser]
+  O -. Private link via trusted channel .-> R
+  R -->|Claim by packet ID| A
+  A -->|Only after trigger: ciphertext and server share| R
+~~~
+
+The private share stays in the recipient link fragment. Practice unlocks use a separate challenge. A successful practice confirms access to the link, not the recipient's identity.
+
 
 ## Run the supplied workspace
 

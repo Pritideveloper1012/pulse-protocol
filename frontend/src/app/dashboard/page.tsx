@@ -108,6 +108,12 @@ export default function Dashboard() {
     dialog.current?.showModal();
     dialog.current?.scrollTo(0, 0);
   }
+  useEffect(() => {
+    if (items && new URLSearchParams(location.search).get("create") === "1") {
+      history.replaceState(history.state, "", "/dashboard");
+      openForm();
+    }
+  }, [items]);
   function show(saved: Saved[]) {
     save(saved);
     if (!dialog.current?.open) dialog.current?.showModal();
@@ -149,7 +155,12 @@ export default function Dashboard() {
         </div>
       </Header>
       <main className="wrap section stack">
-        <div className="micro">Vault dashboard</div>
+        <div className="row flex-wrap">
+          <div className="micro">Vault dashboard</div>
+          <a className="accent text-sm" href="/architecture">
+            View architecture ↗
+          </a>
+        </div>
         <div className="row flex-wrap">
           <h2>Your protocols</h2>
           {items && (

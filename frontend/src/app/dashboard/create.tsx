@@ -1,4 +1,5 @@
 "use client";
+import { Timeline } from "../timeline";
 import { useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import { api, message, type Protocol, type Recipient } from "@/lib/api";
@@ -179,6 +180,11 @@ export function Create({
             />
           </label>
         </div>
+        <Timeline
+          pulse={Number(pulse)}
+          grace={Number(grace)}
+          count={ids.length}
+        />
         {ids.map((id, i) => (
           <section className="stack packet" key={id}>
             <div className="row">

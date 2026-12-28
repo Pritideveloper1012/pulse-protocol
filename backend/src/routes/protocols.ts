@@ -9,13 +9,23 @@ const encoded = z
   .string()
   .min(1)
   .regex(/^[A-Za-z0-9+/_-]+={0,2}$/);
-const packet = z.strictObject({
-  beneficiaryName: z.string().trim().min(1).max(150),
-  beneficiaryEmail: email,
-  encryptedPayload: encoded.max(50 * 1024),
-  iv: encoded.max(128),
-  serverKeyShare: encoded.max(512),
-});
+const packet = z
+  .strictObject({
+    beneficiaryName: z.string().trim().min(1).max(150),
+    beneficiaryEmail: email,
+    encryptedPayload: encoded.max(50 * 1024),
+    iv: encoded.max(128),
+    serverKeyShare: encoded.max(512),
+    rehearsal: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{16}\.[A-Za-z0-9_-]{64}$/)
+      .optional(),
+    proofHash: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional(),
+  })
+  .refine((p) => !!p.rehearsal === !!p.proofHash, "Incomplete rehearsal");
 const input = z
   .strictObject({
     title: z.string().trim().min(1).max(200),
@@ -43,6 +53,8 @@ const include = {
       beneficiaryName: true,
       beneficiaryEmail: true,
       isClaimed: true,
+      rehearsal: true,
+      rehearsedAt: true,
       claimedAt: true,
     },
   },

@@ -70,6 +70,9 @@ model VaultPacket {
   encryptedPayload String    @db.Text
   iv               String
   serverKeyShare   String
+  rehearsal        String?
+  proofHash        String?
+  rehearsedAt      DateTime? @db.Timestamptz(3)
   isClaimed        Boolean   @default(false)
   claimedAt        DateTime? @db.Timestamptz(3)
 

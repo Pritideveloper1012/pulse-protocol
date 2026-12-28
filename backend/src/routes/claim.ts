@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { db, Failure } from "../core";
+import { db, hash, Failure } from "../core";
 const router = Router();
 router.head("/:packetId", (_req, res) => {
   res.sendStatus(405);
@@ -42,5 +42,40 @@ router.get("/:packetId", async (req, res) => {
       return { ...packet, protocolTitle: row.protocol.title };
     }),
   );
+});
+
+router.get("/:packetId/rehearsal", async (req, res) => {
+  const id = z.uuid().parse(req.params.packetId);
+  const row = await db.vaultPacket.findFirst({
+    where: { id, protocol: { status: { not: "TRIGGERED" } } },
+    select: { rehearsal: true },
+  });
+  if (!row?.rehearsal)
+    throw new Failure(
+      404,
+      "Practice unavailable. Check release status or ask the owner for a new protocol.",
+    );
+  res.json(row);
+});
+router.post("/:packetId/rehearsal", async (req, res) => {
+  const id = z.uuid().parse(req.params.packetId);
+  const { proof } = z
+    .strictObject({ proof: z.string().regex(/^[A-Za-z0-9_-]{43}$/) })
+    .parse(req.body);
+  const where = {
+    id,
+    proofHash: hash(proof),
+    protocol: { status: { not: "TRIGGERED" as const } },
+  };
+  const result = await db.vaultPacket.updateMany({
+    where: { ...where, rehearsedAt: null },
+    data: { rehearsedAt: new Date() },
+  });
+  if (!result.count && !(await db.vaultPacket.count({ where })))
+    throw new Failure(
+      403,
+      "Practice failed. Check your link and release status.",
+    );
+  res.json({ ok: true });
 });
 export default router;

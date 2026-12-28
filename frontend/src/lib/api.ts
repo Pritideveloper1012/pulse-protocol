@@ -112,13 +112,18 @@ type Payload = {
   description: string;
   heartbeatIntervalSeconds: number;
   gracePeriodSeconds: number;
-  packets: (Recipient & Cipher)[];
+  packets: (Recipient & Cipher & { rehearsal: string; proofHash: string })[];
 };
 export type Protocol = Preview & {
   id: string;
   description: string;
   gracePeriodSeconds: number;
-  vaultPackets: (Recipient & { id: string; isClaimed: boolean })[];
+  vaultPackets: (Recipient & {
+    id: string;
+    isClaimed: boolean;
+    rehearsal?: string | null;
+    rehearsedAt?: string | null;
+  })[];
   auditLogs: { id: string; eventType: string; createdAt: string }[];
 };
 type Rotated = { rawCheckinToken: string };
@@ -183,6 +188,10 @@ export const api = {
   preview: (token: string) => request<Preview>("checkin/" + part(token)),
   confirm: (token: string) =>
     request<Rotated>("checkin/" + part(token), "POST"),
+  rehearse: (id: string) =>
+    request<{ rehearsal: string }>("claim/" + part(id) + "/rehearsal"),
+  confirmPractice: (id: string, proof: string) =>
+    request("claim/" + part(id) + "/rehearsal", "POST", { proof }),
   claim: (id: string) =>
     request<
       Cipher & {

@@ -182,6 +182,10 @@ export default function Dashboard() {
           </section>
         )}
         {items?.map((p) => {
+          const tested = p.vaultPackets.filter((b) => b.rehearsedAt).length;
+          const score =
+            (p.status === "ACTIVE" ? 50 : 0) +
+            Math.round((50 * tested) / Math.max(1, p.vaultPackets.length));
           const paused = p.status === "PAUSED",
             done = p.status === "TRIGGERED";
           return (
@@ -234,6 +238,37 @@ export default function Dashboard() {
                     )}
                   </button>
                 </div>
+              )}
+              {!done && (
+                <details>
+                  <summary>Handoff readiness · {score}%</summary>
+                  <progress
+                    className="w-full accent-teal-300"
+                    value={score}
+                    max={100}
+                    aria-label="Handoff readiness"
+                  />
+                  <p>Active pulse · {p.status === "ACTIVE" ? 50 : 0}/50</p>
+                  <p>
+                    Private links tested · {tested} of {p.vaultPackets.length}{" "}
+                    (up to 50 points)
+                  </p>
+                  <p>
+                    Ask each recipient to open their saved private link and
+                    select Practice unlock before release. A test confirms the
+                    link works, but cannot verify who used it.
+                  </p>
+                  {p.vaultPackets.map((b) => (
+                    <p key={b.id}>
+                      {b.beneficiaryName} ·{" "}
+                      {b.rehearsedAt
+                        ? "Tested " + new Date(b.rehearsedAt).toLocaleString()
+                        : b.rehearsal
+                          ? "Awaiting practice"
+                          : "Practice unavailable for this older packet"}
+                    </p>
+                  ))}
+                </details>
               )}
               <details>
                 <summary>Beneficiaries ({p.vaultPackets.length})</summary>

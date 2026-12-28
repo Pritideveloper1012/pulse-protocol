@@ -3,7 +3,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Activity, LockKeyhole, ShieldCheck, X } from "lucide-react";
 import { api, ApiError, message, sessionKey } from "@/lib/api";
-import { decryptVaultSecret } from "@/lib/crypto/vaultCrypto";
+import { practiceUnlock, decryptVaultSecret } from "@/lib/crypto/vaultCrypto";
 import { ErrorText } from "../../shared";
 type Packet = Awaited<ReturnType<typeof api.claim>>;
 function stripFragment() {
@@ -188,6 +188,42 @@ function Vault({ packetId }: { packetId: string }) {
                 Keep your private link. Return after the release notification
                 arrives.
               </p>
+
+              <p>
+                Practice with a test packet. The owner will see when this link
+                was tested. Your message stays locked.
+              </p>
+              <button
+                className="btn"
+                disabled={busy}
+                onClick={async () => {
+                  const share = location.hash.slice(1);
+                  if (!share) {
+                    fail(
+                      "Open the complete private link from the owner, including the # part, to practice.",
+                    );
+                    return;
+                  }
+                  wait(true);
+                  fail("");
+                  inform("");
+                  try {
+                    const { rehearsal } = await api.rehearse(packetId);
+                    const proof = await practiceUnlock(rehearsal, share);
+                    await api.confirmPractice(packetId, proof);
+                    inform(
+                      "Practice packet unlocked. Keep your private link for release.",
+                    );
+                  } catch (e) {
+                    fail(message(e));
+                  } finally {
+                    wait(false);
+                  }
+                }}
+              >
+                {busy ? "Testing..." : "Practice unlock"}
+              </button>
+              {notice && <p role="status">{notice}</p>}
               <button className="btn ghost" onClick={() => location.reload()}>
                 Check again
               </button>

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import { api, message, type Protocol, type Recipient } from "@/lib/api";
-import { encryptVaultSecret } from "@/lib/crypto/vaultCrypto";
+import { createRehearsal, encryptVaultSecret } from "@/lib/crypto/vaultCrypto";
 import { ErrorText, magic } from "../shared";
 const presets = [
   ["Hackathon Live Demo (30s Pulse / 15s Grace)", 30, 15],
@@ -60,7 +60,12 @@ export function Create({
             const { recipientKeyShare, ...encrypted } =
               await encryptVaultSecret(field("secret" + id));
             addresses.set(beneficiaryEmail, recipientKeyShare);
-            packets.push({ beneficiaryEmail, beneficiaryName, ...encrypted });
+            packets.push({
+              beneficiaryEmail,
+              beneficiaryName,
+              ...encrypted,
+              ...(await createRehearsal(recipientKeyShare)),
+            });
           }
           const { protocol, rawCheckinToken } = await api.create({
             title,

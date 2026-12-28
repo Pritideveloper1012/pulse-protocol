@@ -30,6 +30,12 @@ model User {
   fullName     String
   createdAt    DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime   @updatedAt @db.Timestamptz(3)
+  emailVerifiedAt DateTime? @db.Timestamptz(3)
+  sessionVersion Int @default(0)
+  resetHash String? @unique
+  resetUntil DateTime? @db.Timestamptz(3)
+  verifyHash String? @unique
+  verifyUntil DateTime? @db.Timestamptz(3)
   protocols    Protocol[]
 }
 

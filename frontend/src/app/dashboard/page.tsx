@@ -43,6 +43,14 @@ function logout() {
   location.replace("/login");
 }
 export default function Dashboard() {
+  const [verification, notify] = useState<string | null>(null);
+  useEffect(() => {
+    const v = sessionStorage.getItem("pulse.verify");
+    if (v) {
+      notify(v);
+      sessionStorage.removeItem("pulse.verify");
+    }
+  }, []);
   const [items, set] = useState<Protocol[] | null>(null),
     [busy, wait] = useState(false),
     [error, fail] = useState(""),
@@ -130,9 +138,15 @@ export default function Dashboard() {
   return (
     <>
       <Header>
-        <button className="flex gap-2" onClick={logout}>
-          <LogOut size={18} /> Sign out
-        </button>
+        <div className="flex items-center gap-3">
+          <a href="/account" className="accent">
+            Account
+          </a>
+          <button className="flex gap-2" onClick={logout}>
+            <LogOut size={18} aria-label="Sign out" />{" "}
+            <span className="hidden sm:inline">Sign out</span>
+          </button>
+        </div>
       </Header>
       <main className="wrap section stack">
         <div className="micro">Vault dashboard</div>
@@ -145,6 +159,16 @@ export default function Dashboard() {
             </button>
           )}
         </div>
+        {verification && (
+          <p role="status">
+            {verification === "sent"
+              ? "Check your email to verify your account."
+              : "Verification email unavailable."}{" "}
+            <a className="accent" href="/account">
+              Manage verification
+            </a>
+          </p>
+        )}
         <ErrorText error={error} />
         {!items && !error && <p>Opening your vault…</p>}
         {items?.length === 0 && (

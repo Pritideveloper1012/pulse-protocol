@@ -4,7 +4,7 @@ import { api, message, sessionKey } from "@/lib/api";
 import { Panel, ErrorText } from "./shared";
 import { Eye, EyeOff } from "lucide-react";
 
-function PasswordField({
+export function PasswordField({
   id,
   label,
   value,
@@ -87,14 +87,22 @@ export default function Auth({ register = false }: { register?: boolean }) {
               throw Error("Meet all five password requirements.");
             if (new TextEncoder().encode(password).length > 72)
               throw Error("Password exceeds 72 bytes.");
-            const { token } = await api.auth(register ? "register" : "login", {
-              email: String(data.get("email")),
-              password,
-              ...(register
-                ? { fullName: String(data.get("name")).trim() }
-                : {}),
-            });
+            const { token, verificationSent } = await api.auth(
+              register ? "register" : "login",
+              {
+                email: String(data.get("email")),
+                password,
+                ...(register
+                  ? { fullName: String(data.get("name")).trim() }
+                  : {}),
+              },
+            );
             localStorage.setItem(sessionKey, token);
+            if (register)
+              sessionStorage.setItem(
+                "pulse.verify",
+                verificationSent ? "sent" : "pending",
+              );
             location.replace("/dashboard");
           } catch (e) {
             fail(message(e));
@@ -159,6 +167,11 @@ export default function Auth({ register = false }: { register?: boolean }) {
                 (mismatch ? "Passwords do not match." : "Passwords match.")}
             </div>
           </div>
+        )}
+        {!register && (
+          <a className="accent" href="/forgot-password">
+            Forgot password?
+          </a>
         )}
         <ErrorText error={error} />
         <button

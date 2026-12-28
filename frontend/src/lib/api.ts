@@ -85,14 +85,47 @@ export type Protocol = Preview & {
   auditLogs: { id: string; eventType: string; createdAt: string }[];
 };
 type Rotated = { rawCheckinToken: string };
-type User = { id: string; fullName: string; email: string };
+export type User = {
+  emailVerifiedAt: string | null;
+  id: string;
+  fullName: string;
+  email: string;
+};
 const part = encodeURIComponent;
 export const api = {
   auth: (
     mode: "register" | "login",
     input: { email: string; password: string; fullName?: string },
-  ) => request<{ token: string; user: User }>("auth/" + mode, "POST", input),
+  ) =>
+    request<{ token: string; user: User; verificationSent?: boolean }>(
+      "auth/" + mode,
+      "POST",
+      input,
+    ),
   me: () => request<{ user: User }>("auth/me", "GET", undefined, true),
+  forgot: (email: string) =>
+    request<{ message: string }>("auth/forgot-password", "POST", { email }),
+  resetPassword: (token: string, password: string) =>
+    request("auth/reset-password", "POST", { token, password }),
+  changePassword: (currentPassword: string, password: string) =>
+    request(
+      "auth/change-password",
+      "POST",
+      { currentPassword, password },
+      true,
+    ),
+  profile: (fullName: string) =>
+    request<{ user: User }>("auth/profile", "POST", { fullName }, true),
+  verify: (token: string) =>
+    request("auth/verify-email", "POST", { token }, true),
+  resend: () =>
+    request<{ message: string }>(
+      "auth/resend-verification",
+      "POST",
+      undefined,
+      true,
+    ),
+  logoutAll: () => request("auth/logout-all", "POST", undefined, true),
   list: () => request<Protocol[]>("protocols", "GET", undefined, true),
   create: (body: Payload) =>
     request<Rotated & { protocol: Protocol }>("protocols", "POST", body, true),

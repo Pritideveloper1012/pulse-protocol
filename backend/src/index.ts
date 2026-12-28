@@ -56,7 +56,9 @@ app.use((req, _res, next) => {
   empty.parse(req.query);
   const acceptsFields =
     req.method === "POST" &&
-    /^\/api\/(auth\/(register|login)|protocols)\/?$/i.test(req.path);
+    /^\/api\/(auth\/(register|login|profile|verify-email|forgot-password|reset-password|change-password)|protocols)\/?$/i.test(
+      req.path,
+    );
   if (!acceptsFields) empty.optional().parse(req.body);
   next();
 });

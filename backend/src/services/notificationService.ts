@@ -23,7 +23,15 @@ export async function notify(
       : origin + "/" + kind + "/[redacted]";
   const bar = "=".repeat(display.length + 4);
   console.log([bar, "| " + subject, "| " + display, bar].join("\n"));
-  if (!env.RESEND_API_KEY) return;
+  await sendEmail(kind, to, subject, text);
+}
+export async function sendEmail(
+  kind: string,
+  to: string,
+  subject: string,
+  text: string,
+) {
+  if (!env.RESEND_API_KEY) return false;
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -41,7 +49,9 @@ export async function notify(
     });
     if (!response.ok)
       console.error("Resend rejected notification", kind, response.status);
+    return response.ok;
   } catch {
     console.error("Resend delivery failed", kind);
+    return false;
   }
 }

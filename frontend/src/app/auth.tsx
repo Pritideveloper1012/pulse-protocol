@@ -184,9 +184,7 @@ export default function Auth({ register = false }: { register?: boolean }) {
             required
             checked={accepted}
             aria-invalid={termsWarning}
-            aria-describedby={
-              accepted ? undefined : termsWarning ? "terms-warning" : "terms-hint"
-            }
+            aria-describedby={termsWarning ? "terms-warning" : undefined}
             onInvalid={(e) => {
               e.preventDefault();
               warn(true);
@@ -219,16 +217,9 @@ export default function Auth({ register = false }: { register?: boolean }) {
             </a>.
           </div>
         </div>
-        {!accepted && !termsWarning && (
-          <div id="terms-hint" className="text-sm text-slate-300">
-            Tick the box above to accept the Terms &amp; Conditions and{" "}
-            {register ? "create your account" : "sign in"}.
-          </div>
-        )}
         {termsWarning && (
           <div id="terms-warning" role="alert" className="text-sm text-red-300">
-            Please tick the box to accept the Terms &amp; Conditions before you{" "}
-            {register ? "create an account" : "sign in"}.
+            Please accept the Terms &amp; Conditions first.
           </div>
         )}
         <ErrorText error={error} />

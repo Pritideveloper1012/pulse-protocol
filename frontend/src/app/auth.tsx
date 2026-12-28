@@ -180,6 +180,7 @@ export default function Auth({ register = false }: { register?: boolean }) {
           <input
             type="checkbox"
             id="terms"
+            aria-labelledby="terms-label terms-link"
             required
             checked={accepted}
             aria-invalid={termsWarning}
@@ -204,26 +205,19 @@ export default function Auth({ register = false }: { register?: boolean }) {
             }}
           />
           <div>
-            <label htmlFor="terms" className="cursor-pointer">
-              I agree to the Terms &amp; Conditions.
-            </label>
-            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-              <a
-                className="accent underline underline-offset-4"
-                href="/PulseProtocol-Terms-v1.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Read terms (PDF)
-              </a>
-              <a
-                href="/PulseProtocol-Terms-v1.pdf"
-                download
-                className="accent underline underline-offset-4"
-              >
-                Download
-              </a>
-            </div>
+            <label id="terms-label" htmlFor="terms" className="cursor-pointer">
+              I agree to the
+            </label>{" "}
+            <a
+              id="terms-link"
+              className="accent underline underline-offset-4"
+              href="/PulseProtocol-Terms-v1.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Read or download the PDF in a new tab"
+            >
+              Terms &amp; Conditions
+            </a>.
           </div>
         </div>
         {!accepted && !termsWarning && (

@@ -74,9 +74,22 @@ export default function Dashboard() {
     const id = setInterval(() => {
       if (!document.hidden && !loading.current) refresh();
     }, 5000);
+    const checkSession = () => {
+      if (!localStorage.getItem(sessionKey)) {
+        seq.current++;
+        dialog.current?.close();
+        save(null);
+        set(null);
+        location.replace("/login");
+      }
+    };
+    window.addEventListener("storage", checkSession);
+    window.addEventListener("pageshow", checkSession);
     window.addEventListener("focus", refresh);
     return () => {
       clearInterval(id);
+      window.removeEventListener("storage", checkSession);
+      window.removeEventListener("pageshow", checkSession);
       window.removeEventListener("focus", refresh);
     };
   }, [refresh]);

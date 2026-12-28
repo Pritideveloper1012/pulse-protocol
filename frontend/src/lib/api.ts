@@ -32,6 +32,31 @@ async function request<T>(
         "Protocol exceeds 250 KB. Shorten messages or split into separate protocols.",
       );
   }
+  // Retry only a read-only probe. A repeated POST could send a second email.
+  const recovery = path === "auth/forgot-password";
+  if (recovery) {
+    if (!navigator.onLine)
+      throw Error("You’re offline. Reconnect and try again.");
+    let ready = false;
+    for (let attempt = 0; attempt < 2 && !ready; attempt++) {
+      try {
+        const health = await fetch(base + "/health", {
+          cache: "no-store",
+          referrerPolicy: "no-referrer",
+          signal: AbortSignal.timeout(45000),
+        });
+        ready = health.ok;
+      } catch {
+        /* A sleeping instance may drop the initial connection. */
+      }
+      if (!ready && !attempt)
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+    if (!ready)
+      throw Error(
+        "The recovery service is unavailable. No request was sent. Please try again shortly.",
+      );
+  }
   let response: Response;
   try {
     response = await fetch(base + "/api/" + path, {
@@ -41,15 +66,27 @@ async function request<T>(
       cache: "no-store",
       referrerPolicy: "no-referrer",
       redirect: "error",
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(path.startsWith("auth/") ? 90000 : 30000),
     });
-  } catch {
+  } catch (err) {
+    if (recovery)
+      throw Error(
+        "We couldn’t confirm your request. Check your inbox and spam folder before trying again in a minute.",
+      );
+    if (err instanceof Error && err.name === "TimeoutError")
+      throw Error("The server took too long to respond. Try again shortly.");
     throw Error(
       "Could not reach the API. Check your connection and refresh before retrying.",
     );
   }
   const result = await response.json().catch(() => null);
   if (!response.ok || !result) {
+    if (result?.fields?.includes("acceptedTerms"))
+      throw Error("Please refresh this page and accept the latest terms.");
+    if (recovery && response.status >= 500 && !result?.message)
+      throw Error(
+        "Recovery is temporarily unavailable. Try again in a minute.",
+      );
     const fields = result?.fields?.filter(Boolean).join(", ");
     const reason =
       response.status === 429
@@ -95,7 +132,12 @@ const part = encodeURIComponent;
 export const api = {
   auth: (
     mode: "register" | "login",
-    input: { email: string; password: string; fullName?: string },
+    input: {
+      email: string;
+      password: string;
+      fullName?: string;
+      acceptedTerms: "1.0";
+    },
   ) =>
     request<{ token: string; user: User; verificationSent?: boolean }>(
       "auth/" + mode,

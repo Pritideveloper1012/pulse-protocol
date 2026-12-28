@@ -69,6 +69,7 @@ function Done({ text }: { text: string }) {
 }
 export function Forgot() {
   const { busy, run, note, feedback } = useTask();
+  const [address, setAddress] = useState("");
   return (
     <Panel>
       <div className="micro">Account recovery</div>
@@ -81,7 +82,7 @@ export function Forgot() {
         className="stack"
         onSubmit={(e) => {
           e.preventDefault();
-          const email = String(new FormData(e.currentTarget).get("email"));
+          const email = address.trim();
           run(async () => note((await api.forgot(email)).message));
         }}
       >
@@ -92,14 +93,23 @@ export function Forgot() {
             required
             autoComplete="email"
             name="email"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            readOnly={busy}
             maxLength={254}
           />
         </label>
         {feedback}
         <button className="btn" disabled={busy}>
-          {busy ? "Requesting…" : "Send reset link"}
+          {busy ? "Connecting…" : "Send reset link"}
         </button>
       </form>
+      {busy && (
+        <p role="status">
+          Connecting to account recovery. This can take up to 90 seconds if the
+          server is waking up.
+        </p>
+      )}
       <a className="accent" href="/login">
         Back to sign in
       </a>

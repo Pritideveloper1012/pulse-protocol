@@ -19,7 +19,11 @@ const strong = password
   .regex(/[0-9]/)
   .regex(/[^A-Za-z0-9\s]/);
 const link = z.string().regex(/^[a-f0-9]{64}$/);
-const credentials = z.strictObject({ email, password });
+const credentials = z.strictObject({
+  email,
+  password,
+  acceptedTerms: z.literal("1.0"),
+});
 const dummy = bcrypt.hashSync("unused credential", 12);
 const invalid = () =>
   new Failure(400, "This link is invalid, expired or already used.");
@@ -73,23 +77,27 @@ async function issue(
   );
 }
 router.post("/register", async (req, res) => {
-  const { password, ...fields } = credentials
-    .extend({ password: strong, fullName })
-    .parse(req.body);
+  const {
+    password,
+    email: address,
+    fullName: name,
+  } = credentials.extend({ password: strong, fullName }).parse(req.body);
   const { sessionVersion, ...user } = await db.user.create({
-    data: { ...fields, passwordHash: await bcrypt.hash(password, 12) },
+    data: {
+      email: address,
+      fullName: name,
+      passwordHash: await bcrypt.hash(password, 12),
+    },
     select: { ...profile, sessionVersion: true },
   });
   const sent = await issue({ ...user, sessionVersion }, "verify").catch(
     () => false,
   );
-  res
-    .status(201)
-    .json({
-      user,
-      token: sign(user.id, sessionVersion),
-      verificationSent: sent,
-    });
+  res.status(201).json({
+    user,
+    token: sign(user.id, sessionVersion),
+    verificationSent: sent,
+  });
 });
 router.post("/login", async (req, res) => {
   const { email, password } = credentials.parse(req.body);
@@ -150,12 +158,10 @@ router.post("/forgot-password", async (req, res) => {
     where: data,
     select: { id: true, email: true, sessionVersion: true },
   });
-  res
-    .status(202)
-    .json({
-      message:
-        "If the address is registered, check your inbox for a reset link. It expires in 15 minutes.",
-    });
+  res.status(202).json({
+    message:
+      "If the address is registered, check your inbox for a reset link. It expires in 15 minutes.",
+  });
   if (user)
     void issue(user, "reset").catch(() =>
       console.error("Recovery email unavailable"),

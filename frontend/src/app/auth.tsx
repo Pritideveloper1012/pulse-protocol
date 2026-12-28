@@ -58,6 +58,7 @@ export function PasswordField({
 }
 
 export default function Auth({ register = false }: { register?: boolean }) {
+  const [accepted, accept] = useState(false);
   const [password, set] = useState(""),
     [confirmation, confirmPassword] = useState(""),
     [busy, wait] = useState(false),
@@ -78,7 +79,7 @@ export default function Auth({ register = false }: { register?: boolean }) {
         className="stack"
         onSubmit={async (e) => {
           e.preventDefault();
-          if (mismatch) return;
+          if (!accepted || mismatch) return;
           const data = new FormData(e.currentTarget);
           wait(true);
           fail("");
@@ -91,6 +92,7 @@ export default function Auth({ register = false }: { register?: boolean }) {
               register ? "register" : "login",
               {
                 email: String(data.get("email")),
+                acceptedTerms: "1.0",
                 password,
                 ...(register
                   ? { fullName: String(data.get("name")).trim() }
@@ -173,10 +175,50 @@ export default function Auth({ register = false }: { register?: boolean }) {
             Forgot password?
           </a>
         )}
+        <div className="flex items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            id="terms"
+            required
+            checked={accepted}
+            onChange={(e) => accept(e.target.checked)}
+            style={{
+              width: 19,
+              height: 19,
+              flexShrink: 0,
+              marginTop: 2,
+              accentColor: "var(--mint)",
+            }}
+          />
+          <div>
+            <label htmlFor="terms" className="cursor-pointer">
+              I agree to the Terms &amp; Conditions.
+            </label>
+            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+              <a
+                className="accent underline underline-offset-4"
+                href="/PulseProtocol-Terms-v1.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Read terms (PDF)
+              </a>
+              <a
+                href="/PulseProtocol-Terms-v1.pdf"
+                download
+                className="accent underline underline-offset-4"
+              >
+                Download
+              </a>
+            </div>
+          </div>
+        </div>
         <ErrorText error={error} />
         <button
           className="btn"
-          disabled={busy || (register && (!confirmation || mismatch))}
+          disabled={
+            !accepted || busy || (register && (!confirmation || mismatch))
+          }
         >
           {busy ? "Please wait…" : register ? "Register" : "Sign in"}
         </button>

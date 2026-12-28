@@ -176,7 +176,7 @@ export default function Auth({ register = false }: { register?: boolean }) {
             Forgot password?
           </a>
         )}
-        <div className="flex items-start gap-3 text-sm">
+        <div className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
             id="terms"
@@ -200,12 +200,11 @@ export default function Auth({ register = false }: { register?: boolean }) {
               width: 19,
               height: 19,
               flexShrink: 0,
-              marginTop: 2,
               accentColor: "var(--mint)",
             }}
           />
           <div>
-            <label id="terms-label" htmlFor="terms" className="cursor-pointer">
+            <label id="terms-label" htmlFor="terms" className="cursor-pointer" style={{ display: "inline" }}>
               I agree to the
             </label>{" "}
             <a

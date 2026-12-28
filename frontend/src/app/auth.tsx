@@ -58,6 +58,7 @@ export function PasswordField({
 }
 
 export default function Auth({ register = false }: { register?: boolean }) {
+  const [termsWarning, warn] = useState(false);
   const [accepted, accept] = useState(false);
   const [password, set] = useState(""),
     [confirmation, confirmPassword] = useState(""),
@@ -181,7 +182,17 @@ export default function Auth({ register = false }: { register?: boolean }) {
             id="terms"
             required
             checked={accepted}
-            onChange={(e) => accept(e.target.checked)}
+            aria-invalid={termsWarning}
+            aria-describedby={termsWarning ? "terms-warning" : undefined}
+            onInvalid={(e) => {
+              e.preventDefault();
+              warn(true);
+              e.currentTarget.focus();
+            }}
+            onChange={(e) => {
+              accept(e.target.checked);
+              warn(false);
+            }}
             style={{
               width: 19,
               height: 19,
@@ -213,13 +224,14 @@ export default function Auth({ register = false }: { register?: boolean }) {
             </div>
           </div>
         </div>
+        {termsWarning && (
+          <div id="terms-warning" role="alert" className="text-sm text-red-300">
+            Please tick the box to accept the Terms &amp; Conditions before you{" "}
+            {register ? "create an account" : "sign in"}.
+          </div>
+        )}
         <ErrorText error={error} />
-        <button
-          className="btn"
-          disabled={
-            !accepted || busy || (register && (!confirmation || mismatch))
-          }
-        >
+        <button className="btn" disabled={busy}>
           {busy ? "Please wait…" : register ? "Register" : "Sign in"}
         </button>
       </form>

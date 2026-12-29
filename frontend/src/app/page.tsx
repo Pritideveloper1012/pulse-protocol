@@ -8,6 +8,7 @@ import {
   KeyRound,
   ShieldCheck,
   ChevronDown,
+  Play,
 } from "lucide-react";
 import { Header } from "./shared";
 import { Orb } from "./orb";
@@ -71,8 +72,8 @@ export default function Home() {
                 <a className="btn" href="/dashboard">
                   Launch Vault Dashboard <ArrowRight size={19} />
                 </a>
-                <a href="#protocol" className="btn ghost">
-                  How it works <ChevronDown size={17} />
+                <a href="/demo" className="btn ghost">
+                  <Play size={17} /> Try live demo
                 </a>
               </div>
             </div>

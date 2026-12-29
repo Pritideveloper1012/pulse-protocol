@@ -1,6 +1,6 @@
 # PulseProtocol
 
-[Live application](https://pulse-protocol-five.vercel.app) · [Create a protocol](https://pulse-protocol-five.vercel.app/create) · [Interactive architecture](https://pulse-protocol-five.vercel.app/architecture)
+[Live application](https://pulse-protocol-five.vercel.app) · [Try the interactive demo](https://pulse-protocol-five.vercel.app/demo) · [Create a protocol](https://pulse-protocol-five.vercel.app/create) · [Interactive architecture](https://pulse-protocol-five.vercel.app/architecture)
 
 ## Handoff architecture
 
